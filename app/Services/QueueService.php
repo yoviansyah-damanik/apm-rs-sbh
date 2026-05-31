@@ -9,7 +9,9 @@ class QueueService
     private static ?array $todayQueueCache = null;
     private static ?string $cacheDate = null;
 
-    public function __construct() {}
+    public function __construct()
+    {
+    }
 
     private function getMode(): int
     {
