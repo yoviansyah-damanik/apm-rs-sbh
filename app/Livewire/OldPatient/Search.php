@@ -3,12 +3,13 @@
 namespace App\Livewire\OldPatient;
 
 use App\Helpers\SettingHelper;
-use Flux\Flux;
 use App\Models\Patient;
 use App\Models\Register;
-use Livewire\Component;
-use Livewire\Attributes\On;
+use Flux\Flux;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
+use Livewire\Attributes\On;
+use Livewire\Component;
 
 class Search extends Component
 {
@@ -160,10 +161,12 @@ class Search extends Component
     #[On('updatePhoneNumber')]
     public function updatePhoneNumber($newPhoneNumber)
     {
-        Patient::where('no_rkm_medis', $this->patient->no_rkm_medis)
-            ->update(['no_tlp' => $newPhoneNumber])
-            ->save();
-
-        $this->patient['no_tlp'] = $newPhoneNumber;
+        rescue(
+            fn() => $this->patient->update(['no_tlp' => $newPhoneNumber]),
+            function () use ($newPhoneNumber) {
+                DB::reconnect();
+                $this->patient->update(['no_tlp' => $newPhoneNumber]);
+            }
+        );
     }
 }

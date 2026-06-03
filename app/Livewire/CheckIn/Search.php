@@ -215,10 +215,12 @@ class Search extends Component
     #[On('updatePhoneNumber')]
     public function updatePhoneNumber($newPhoneNumber)
     {
-        Patient::where('no_rkm_medis', $this->patient->no_rkm_medis)
-            ->update(['no_tlp' => $newPhoneNumber])
-            ->save();
-
-        $this->patient['no_tlp'] = $newPhoneNumber;
+        rescue(
+            fn() => $this->patient->update(['no_tlp' => $newPhoneNumber]),
+            function () use ($newPhoneNumber) {
+                DB::reconnect();
+                $this->patient->update(['no_tlp' => $newPhoneNumber]);
+            }
+        );
     }
 }
