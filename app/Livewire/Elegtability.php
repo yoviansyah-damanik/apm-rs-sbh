@@ -12,6 +12,7 @@ use App\Models\JknRef;
 use App\Models\PatientDiagnose;
 use App\Models\Sep;
 use App\Models\SepInternal;
+use App\Services\ActivityLogService;
 use App\Services\BpjsService;
 use App\Services\RegisterService;
 use Illuminate\Support\Facades\DB;
@@ -609,7 +610,20 @@ class Elegtability extends Component
                     referralData: $referralData,
                     purposeOfVisit: $this->purposeOfVisit
                 );
-                // dd($addAntrol);
+                $addAntrolCode = $addAntrol['data']['metadata']['code'] ?? null;
+                $addAntrolMsg  = $addAntrol['data']['metadata']['message'] ?? '-';
+                ActivityLogService::log(
+                    type: 'bpjs',
+                    event: 'antrol_poli',
+                    status: $addAntrolCode === 200 ? 'success' : 'error',
+                    message: "addQueue [attempt-1] — kode: {$addAntrolCode}",
+                    context: [
+                        'no_rawat'      => $register['no_rawat'],
+                        'no_rkm_medis'  => $this->mrNumber,
+                        'response_code' => $addAntrolCode,
+                        'response_msg'  => $addAntrolMsg,
+                    ]
+                );
 
                 // Check antrol response
                 if (!isset($addAntrol['data']['metadata']['code']) || !in_array($addAntrol['data']['metadata']['code'], [200])) {
@@ -626,6 +640,18 @@ class Elegtability extends Component
                             purposeOfVisit: $this->purposeOfVisit,
                             schedule: $this->schedule,
                             isJkn: true
+                        );
+
+                        ActivityLogService::log(
+                            type: 'bpjs',
+                            event: 'antrol_poli',
+                            status: $bookingCodeIsCorrect ? 'success' : 'error',
+                            message: 'checkQueue (duplikat 208) — booking ' . ($bookingCodeIsCorrect ? 'valid' : 'konflik'),
+                            context: [
+                                'no_rawat'     => $register['no_rawat'],
+                                'no_rkm_medis' => $this->mrNumber,
+                                'is_correct'   => $bookingCodeIsCorrect,
+                            ]
                         );
 
                         if ($bookingCodeIsCorrect) {
@@ -668,6 +694,21 @@ class Elegtability extends Component
                                 schedule: $this->schedule,
                                 referralData: $referralData,
                                 purposeOfVisit: $this->purposeOfVisit
+                            );
+
+                            $retryCode = $addAntrol['data']['metadata']['code'] ?? null;
+                            $retryMsg  = $addAntrol['data']['metadata']['message'] ?? '-';
+                            ActivityLogService::log(
+                                type: 'bpjs',
+                                event: 'antrol_poli',
+                                status: $retryCode === 200 ? 'success' : 'error',
+                                message: "addQueue [attempt-2/retry] — kode: {$retryCode}",
+                                context: [
+                                    'no_rawat_baru'  => $register['no_rawat'],
+                                    'no_rkm_medis'   => $this->mrNumber,
+                                    'response_code'  => $retryCode,
+                                    'response_msg'   => $retryMsg,
+                                ]
                             );
 
                             if ($addAntrol['data']['metadata']['code'] == 200) {
@@ -854,6 +895,11 @@ class Elegtability extends Component
 
             DB::connection('simrs')->commit();
 
+            ActivityLogService::success('bpjs', 'antrol_poli', 'Pendaftaran antrol poli selesai', [
+                'no_rawat'     => $register['no_rawat'],
+                'no_rkm_medis' => $this->mrNumber,
+            ]);
+
             $this->dispatch('elegtabilityData', [
                 'status' => true,
                 'registration' => $register,
@@ -861,6 +907,9 @@ class Elegtability extends Component
             ]);
         } catch (\Exception $e) {
             DB::connection('simrs')->rollBack();
+            ActivityLogService::error('bpjs', 'antrol_poli', $e->getMessage(), [
+                'no_rkm_medis' => $this->mrNumber,
+            ]);
             LivewireAlert::error()
                 ->title('Error')
                 ->text($e->getMessage())
@@ -869,6 +918,7 @@ class Elegtability extends Component
             return;
         }
     }
+
     public function exeJkn()
     {
         try {

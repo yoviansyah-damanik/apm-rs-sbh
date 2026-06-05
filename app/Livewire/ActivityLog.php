@@ -14,6 +14,7 @@ class ActivityLog extends Component
     public string $filterType = '';
     public string $filterStatus = '';
     public string $filterDate = '';
+    public int $perPage = 15;
 
     public function updatingSearch(): void
     {
@@ -35,22 +36,39 @@ class ActivityLog extends Component
         $this->resetPage();
     }
 
+    public function updatingPerPage(): void
+    {
+        $this->resetPage();
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset(['search', 'filterType', 'filterStatus', 'filterDate', 'perPage']);
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $logs = ActivityLogModel::query()
+        $base = ActivityLogModel::query()
             ->when($this->search, fn($q) => $q->where(function ($q) {
                 $q->where('event', 'like', "%{$this->search}%")
                     ->orWhere('message', 'like', "%{$this->search}%");
             }))
             ->when($this->filterType, fn($q) => $q->where('type', $this->filterType))
             ->when($this->filterStatus, fn($q) => $q->where('status', $this->filterStatus))
-            ->when($this->filterDate, fn($q) => $q->whereDate('created_at', $this->filterDate))
+            ->when($this->filterDate, fn($q) => $q->whereDate('created_at', $this->filterDate));
+
+        $logs = (clone $base)
             ->orderByDesc('created_at')
-            ->paginate(10);
+            ->paginate($this->perPage);
 
-        $types = ActivityLogModel::select('type')->distinct()->pluck('type');
+        $stats = (clone $base)
+            ->selectRaw('COUNT(*) as total, SUM(status = "success") as success_count, SUM(status = "error") as error_count')
+            ->first();
 
-        return view('livewire.activity-log', compact('logs', 'types'))
+        $types = ActivityLogModel::select('type')->distinct()->orderBy('type')->pluck('type');
+
+        return view('livewire.activity-log', compact('logs', 'types', 'stats'))
             ->layout('components.layouts.console-box', ['title' => 'Activity Log']);
     }
 }

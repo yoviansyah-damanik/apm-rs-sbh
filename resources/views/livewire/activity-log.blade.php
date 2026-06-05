@@ -6,6 +6,37 @@
         <h1 class="text-4xl font-black text-white drop-shadow-lg uppercase">Activity Log</h1>
     </div>
 
+    {{-- Stat Cards --}}
+    <div class="shrink-0 grid grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-white/90 backdrop-blur-xl shadow-lg px-5 py-4 flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-primary-100 flex items-center justify-center shrink-0">
+                <flux:icon.queue-list class="size-6 text-primary-600" />
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Total Entri</p>
+                <p class="text-2xl font-black text-gray-800">{{ number_format($stats->total ?? 0) }}</p>
+            </div>
+        </div>
+        <div class="rounded-2xl bg-white/90 backdrop-blur-xl shadow-lg px-5 py-4 flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-primary-100 flex items-center justify-center shrink-0">
+                <flux:icon.check-circle class="size-6 text-primary-600" />
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Berhasil</p>
+                <p class="text-2xl font-black text-primary-600">{{ number_format($stats->success_count ?? 0) }}</p>
+            </div>
+        </div>
+        <div class="rounded-2xl bg-white/90 backdrop-blur-xl shadow-lg px-5 py-4 flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                <flux:icon.x-circle class="size-6 text-red-500" />
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Error</p>
+                <p class="text-2xl font-black text-red-600">{{ number_format($stats->error_count ?? 0) }}</p>
+            </div>
+        </div>
+    </div>
+
     {{-- Main Card --}}
     <div class="flex-1 overflow-hidden rounded-2xl shadow-xl bg-white/90 backdrop-blur-xl flex flex-col">
 
@@ -50,6 +81,22 @@
                     wire:model.live="filterDate"
                     class="px-3 py-2 rounded-xl text-sm bg-white/20 text-white border border-white/20 focus:outline-none focus:ring-2 focus:ring-secondary-300/60"
                 />
+
+                @if ($search || $filterType || $filterStatus || $filterDate)
+                    <button wire:click="resetFilters"
+                        class="px-3 py-2 rounded-xl text-sm font-semibold bg-white/20 text-white border border-white/30 hover:bg-white/30 transition-colors flex items-center gap-1.5">
+                        <flux:icon.x-mark class="size-4" />
+                        Reset Filter
+                    </button>
+                @endif
+
+                <select wire:model.live="perPage"
+                    class="px-3 py-2 rounded-xl text-sm bg-white/20 text-white border border-white/20 focus:outline-none focus:ring-2 focus:ring-secondary-300/60">
+                    <option value="15" class="text-gray-800">15 / hal</option>
+                    <option value="30" class="text-gray-800">30 / hal</option>
+                    <option value="50" class="text-gray-800">50 / hal</option>
+                    <option value="100" class="text-gray-800">100 / hal</option>
+                </select>
             </div>
         </div>
 
@@ -68,37 +115,38 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($logs as $i => $log)
-                        <tr class="transition-colors {{ $i % 2 === 0 ? 'bg-white' : 'bg-gray-50/70' }} hover:bg-primary-50">
+                        @php
+                            $typeColor = match($log->type) {
+                                'bpjs'        => 'bg-blue-100 text-blue-700 border-blue-200',
+                                'database'    => 'bg-violet-100 text-violet-700 border-violet-200',
+                                'fingerprint' => 'bg-orange-100 text-orange-700 border-orange-200',
+                                'frista'      => 'bg-cyan-100 text-cyan-700 border-cyan-200',
+                                'system'      => 'bg-slate-100 text-slate-600 border-slate-200',
+                                default       => 'bg-gray-100 text-gray-600 border-gray-200',
+                            };
+                        @endphp
+                        <tr wire:key="log-{{ $log->id }}" class="transition-colors {{ $i % 2 === 0 ? 'bg-white' : 'bg-gray-50/70' }} hover:bg-primary-50">
                             <td class="px-6 py-3.5 whitespace-nowrap">
                                 <p class="text-sm font-semibold text-gray-700">{{ $log->created_at->format('d/m/Y') }}</p>
                                 <p class="text-xs text-gray-400">{{ $log->created_at->format('H:i:s') }}</p>
                             </td>
                             <td class="px-6 py-3.5">
-                                @php
-                                    $typeColor = match($log->type) {
-                                        'bpjs'        => 'bg-blue-100 text-blue-700 border-blue-200',
-                                        'database'    => 'bg-violet-100 text-violet-700 border-violet-200',
-                                        'fingerprint' => 'bg-orange-100 text-orange-700 border-orange-200',
-                                        'frista'      => 'bg-cyan-100 text-cyan-700 border-cyan-200',
-                                        default       => 'bg-gray-100 text-gray-600 border-gray-200',
-                                    };
-                                @endphp
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border {{ $typeColor }} uppercase">
                                     {{ $log->type }}
                                 </span>
                             </td>
                             <td class="px-6 py-3.5">
-                                <p class="text-sm font-semibold text-gray-700">{{ $log->event }}</p>
+                                <p class="text-sm font-semibold font-mono text-gray-700">{{ $log->event }}</p>
                             </td>
                             <td class="px-6 py-3.5 text-center">
                                 @if ($log->status === 'success')
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-xs font-bold border border-primary-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-primary-500"></span>
                                         Success
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold border border-red-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
                                         Error
                                     </span>
                                 @endif
@@ -114,8 +162,48 @@
                                         </button>
                                     </flux:modal.trigger>
                                     <flux:modal name="ctx-{{ $log->id }}" class="max-w-2xl">
-                                        <flux:heading size="lg" class="mb-3">Detail Context</flux:heading>
-                                        <pre class="text-xs bg-gray-50 border border-gray-200 rounded-xl p-4 overflow-x-auto max-h-96 text-gray-700">{{ json_encode($log->context, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
+                                        <flux:heading size="lg" class="mb-4">Detail Log</flux:heading>
+
+                                        {{-- Meta info --}}
+                                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border {{ $typeColor }} uppercase">
+                                                {{ $log->type }}
+                                            </span>
+                                            @if ($log->status === 'success')
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-xs font-bold border border-primary-200">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-primary-500"></span>
+                                                    Success
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold border border-red-200">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                                                    Error
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
+                                            <div>
+                                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5">Event</p>
+                                                <p class="font-mono font-semibold text-gray-800">{{ $log->event }}</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5">Timestamp</p>
+                                                <p class="text-gray-700">{{ $log->created_at->format('d/m/Y H:i:s') }}</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5">IP Address</p>
+                                                <p class="font-mono text-gray-700">{{ $log->ip_address ?? '-' }}</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5">Pesan</p>
+                                                <p class="text-gray-700">{{ $log->message }}</p>
+                                            </div>
+                                        </div>
+
+                                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1.5">Context</p>
+                                        <pre class="text-xs bg-gray-50 border border-gray-200 rounded-xl p-4 overflow-x-auto max-h-72 text-gray-700">{{ json_encode($log->context, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
+
                                         <flux:modal.close>
                                             <flux:button class="mt-4 w-full" variant="primary">Tutup</flux:button>
                                         </flux:modal.close>
@@ -134,6 +222,11 @@
                                 </div>
                                 <p class="font-bold text-gray-500">Belum ada log aktivitas</p>
                                 <p class="text-sm text-gray-400 mt-1">Log akan muncul setelah ada aktivitas sistem</p>
+                                @if ($search || $filterType || $filterStatus || $filterDate)
+                                    <button wire:click="resetFilters" class="mt-3 text-sm text-primary-600 hover:text-primary-800 font-semibold hover:underline">
+                                        Reset filter untuk melihat semua log →
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @endforelse
