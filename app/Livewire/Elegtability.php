@@ -161,8 +161,19 @@ class Elegtability extends Component
                     now()->setTimezone('Asia/Jakarta')->format('Y-m-d'),
                 );
 
-                if (isset($updateControl['success']) && $updateControl['success'] === false) {
+                $isAlreadyUpdated = isset($updateControl['data']['metaData']['code'], $updateControl['data']['metaData']['message'])
+                    && $updateControl['data']['metaData']['code'] == 203
+                    && str_contains($updateControl['data']['metaData']['message'], 'Tanggal Yang Sama');
+
+                if (isset($updateControl['success']) && $updateControl['success'] === false && !$isAlreadyUpdated) {
                     $errorMessage = $updateControl['data']['metaData']['message'] ?? 'Koneksi ke server BPJS gagal';
+
+                    ActivityLogService::error('bpjs', 'update_control_number', "Gagal memperbarui rencana kontrol: {$errorMessage}", [
+                        'no_surat' => $this->controlLetter['noSuratKontrol'],
+                        'no_rkm_medis' => $this->mrNumber,
+                        'response_code' => $updateControl['data']['metaData']['code'] ?? null,
+                    ]);
+
                     LivewireAlert::error()
                         ->title("Terjadi kesalahan saat memperbarui tanggal kontrol.")
                         ->text($errorMessage)
@@ -177,6 +188,14 @@ class Elegtability extends Component
                         'nm_dokter_bpjs' => $this->bpjsDoctor->nm_dokter_bpjs,
                         'kd_poli_bpjs' => $this->bpjsPolyclinic->kd_poli_bpjs,
                         'nm_poli_bpjs' => $this->bpjsPolyclinic->nm_poli_bpjs,
+                    ]);
+
+                    ActivityLogService::success('bpjs', 'update_control_number', $isAlreadyUpdated
+                        ? 'Rencana kontrol sudah diterbitkan di tanggal yang sama, suratkontrol lokal diperbarui'
+                        : 'Rencana kontrol berhasil diperbarui ke BPJS', [
+                        'no_surat' => $this->controlLetter['noSuratKontrol'],
+                        'no_rkm_medis' => $this->mrNumber,
+                        'response_code' => $updateControl['data']['metaData']['code'] ?? null,
                     ]);
 
                     LivewireAlert::success()
@@ -611,17 +630,17 @@ class Elegtability extends Component
                     purposeOfVisit: $this->purposeOfVisit
                 );
                 $addAntrolCode = $addAntrol['data']['metadata']['code'] ?? null;
-                $addAntrolMsg  = $addAntrol['data']['metadata']['message'] ?? '-';
+                $addAntrolMsg = $addAntrol['data']['metadata']['message'] ?? '-';
                 ActivityLogService::log(
                     type: 'bpjs',
                     event: 'antrol_poli',
                     status: $addAntrolCode === 200 ? 'success' : 'error',
                     message: "addQueue [attempt-1] — kode: {$addAntrolCode}",
                     context: [
-                        'no_rawat'      => $register['no_rawat'],
-                        'no_rkm_medis'  => $this->mrNumber,
+                        'no_rawat' => $register['no_rawat'],
+                        'no_rkm_medis' => $this->mrNumber,
                         'response_code' => $addAntrolCode,
-                        'response_msg'  => $addAntrolMsg,
+                        'response_msg' => $addAntrolMsg,
                     ]
                 );
 
@@ -648,9 +667,9 @@ class Elegtability extends Component
                             status: $bookingCodeIsCorrect ? 'success' : 'error',
                             message: 'checkQueue (duplikat 208) — booking ' . ($bookingCodeIsCorrect ? 'valid' : 'konflik'),
                             context: [
-                                'no_rawat'     => $register['no_rawat'],
+                                'no_rawat' => $register['no_rawat'],
                                 'no_rkm_medis' => $this->mrNumber,
-                                'is_correct'   => $bookingCodeIsCorrect,
+                                'is_correct' => $bookingCodeIsCorrect,
                             ]
                         );
 
@@ -697,17 +716,17 @@ class Elegtability extends Component
                             );
 
                             $retryCode = $addAntrol['data']['metadata']['code'] ?? null;
-                            $retryMsg  = $addAntrol['data']['metadata']['message'] ?? '-';
+                            $retryMsg = $addAntrol['data']['metadata']['message'] ?? '-';
                             ActivityLogService::log(
                                 type: 'bpjs',
                                 event: 'antrol_poli',
                                 status: $retryCode === 200 ? 'success' : 'error',
                                 message: "addQueue [attempt-2/retry] — kode: {$retryCode}",
                                 context: [
-                                    'no_rawat_baru'  => $register['no_rawat'],
-                                    'no_rkm_medis'   => $this->mrNumber,
-                                    'response_code'  => $retryCode,
-                                    'response_msg'   => $retryMsg,
+                                    'no_rawat_baru' => $register['no_rawat'],
+                                    'no_rkm_medis' => $this->mrNumber,
+                                    'response_code' => $retryCode,
+                                    'response_msg' => $retryMsg,
                                 ]
                             );
 
@@ -896,7 +915,7 @@ class Elegtability extends Component
             DB::connection('simrs')->commit();
 
             ActivityLogService::success('bpjs', 'antrol_poli', 'Pendaftaran antrol poli selesai', [
-                'no_rawat'     => $register['no_rawat'],
+                'no_rawat' => $register['no_rawat'],
                 'no_rkm_medis' => $this->mrNumber,
             ]);
 
