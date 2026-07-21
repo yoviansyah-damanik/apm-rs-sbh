@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Helpers\MagicHelper;
+use App\Models\BpjsPolyclinic;
 use App\Models\Register;
 use App\Models\Schedule;
 use Illuminate\Support\Collection;
@@ -55,7 +56,7 @@ class ScheduleRepository
     {
         if (isset($reference) && $reference != null) {
             // Filter schedules berdasarkan kode poli rujukan
-            $kdPoliRujukan = $reference['poliRujukan']['kode'] ?? '';
+            $kdPoliRujukan = BpjsPolyclinic::where('kd_poli_bpjs', $reference['poliRujukan']['kode'] ?? '')->value('kd_poli_rs');
 
             $this->schedules = $this->schedules
                 ->filter(function ($schedule) use ($kdPoliRujukan) {
@@ -72,7 +73,7 @@ class ScheduleRepository
     {
         if (isset($controlLetter) && $controlLetter != null) {
             // Filter schedules berdasarkan kode poli dari surat kontrol
-            $kdPoliKontrol = $controlLetter['poliTujuan'] ?? '';
+            $kdPoliKontrol = BpjsPolyclinic::where('kd_poli_bpjs', $controlLetter['poliTujuan'] ?? '')->value('kd_poli_rs');
 
             $this->schedules = $this->schedules
                 ->filter(function ($schedule) use ($kdPoliKontrol) {
@@ -119,7 +120,7 @@ class ScheduleRepository
     public function getByDate(\Carbon\Carbon|Date $startDate, \Carbon\Carbon|Date $endDate)
     {
         $startDate = $startDate->format('Y-m-d');
-        $endDate   = $endDate->format('Y-m-d');
+        $endDate = $endDate->format('Y-m-d');
 
         $dayNames = collect(\Carbon\CarbonPeriod::create($startDate, $endDate))
             ->map(fn($d) => MagicHelper::getDaysName($d->dayOfWeek))
@@ -130,10 +131,10 @@ class ScheduleRepository
         $schedules = $this->schedules
             ->with([
                 'polyclinic' => fn($q) => $q->active(),
-                'doctor'     => fn($q) => $q->active(),
+                'doctor' => fn($q) => $q->active(),
             ])
             ->whereHas('polyclinic', fn($q) => $q->active())
-            ->whereHas('doctor',     fn($q) => $q->active())
+            ->whereHas('doctor', fn($q) => $q->active())
             ->whereIn('hari_kerja', $dayNames)
             ->get();
 
@@ -143,23 +144,23 @@ class ScheduleRepository
             ->groupBy('tgl_registrasi', 'kd_poli', 'kd_dokter')
             ->get();
 
-        $quotaIndex     = $quotaUsages->keyBy(fn($u) => $u->tgl_registrasi . '|' . $u->kd_poli . '|' . $u->kd_dokter);
+        $quotaIndex = $quotaUsages->keyBy(fn($u) => $u->tgl_registrasi . '|' . $u->kd_poli . '|' . $u->kd_dokter);
         $schedulesByDay = $schedules->groupBy('hari_kerja');
 
         $results = [];
         foreach (\Carbon\CarbonPeriod::create($startDate, $endDate) as $date) {
-            $dateStr   = $date->format('Y-m-d');
-            $day       = MagicHelper::getDaysName($date->dayOfWeek);
+            $dateStr = $date->format('Y-m-d');
+            $day = MagicHelper::getDaysName($date->dayOfWeek);
             $dayScheds = $schedulesByDay->get($day, collect());
 
             $results[$dateStr] = $dayScheds->map(function ($schedule) use ($dateStr, $quotaIndex) {
-                $key   = "{$dateStr}|{$schedule['kd_poli']}|{$schedule['kd_dokter']}";
-                $used  = $quotaIndex->get($key)?->used ?? 0;
+                $key = "{$dateStr}|{$schedule['kd_poli']}|{$schedule['kd_dokter']}";
+                $used = $quotaIndex->get($key)?->used ?? 0;
                 $quota = $schedule['kuota'] ?? 0;
                 return [
                     ...$schedule->toArray(),
                     'kuota_terpakai' => $used,
-                    'sisa_kuota'     => $quota - $used,
+                    'sisa_kuota' => $quota - $used,
                 ];
             })->values()->toArray();
         }
