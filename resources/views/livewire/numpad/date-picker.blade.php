@@ -88,7 +88,7 @@
             x-transition:leave="transition ease-in duration-150"
             x-transition:leave-start="opacity-100 scale-100"
             x-transition:leave-end="opacity-0 scale-90"
-            class="relative w-full max-w-md bg-gradient-to-b from-[#0d1f10] to-[#081208]
+            class="relative w-full max-w-md bg-gradient-to-b from-[#0b3b38] to-[#042f2e]
                    border border-secondary-300/20 rounded-3xl shadow-2xl overflow-hidden">
 
             {{-- Header --}}

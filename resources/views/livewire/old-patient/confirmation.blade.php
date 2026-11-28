@@ -98,7 +98,7 @@
 
     {{-- Tombol Konfirmasi --}}
     <button wire:click="register" wire:loading.attr="disabled"
-        class="w-full h-20 rounded-2xl bg-gradient-to-br from-primary-700 to-primary-500 hover:to-yellow-300 active:scale-[0.99] transition-all duration-200 shadow-xl flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed">
+        class="w-full h-20 rounded-2xl bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300 active:scale-[0.99] transition-all duration-200 shadow-xl flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed">
         <svg wire:loading.remove wire:target="register" class="size-8 text-secondary-300" fill="none"
             stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"

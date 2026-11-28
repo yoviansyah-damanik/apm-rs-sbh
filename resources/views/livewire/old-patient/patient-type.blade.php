@@ -40,9 +40,9 @@
             @endphp
             <flux:button variant="ghost" wire:loading.attr="disabled" wire:target="setPayType"
                 @click="handleSelect('{{ $payType->kd_pj }}', '{{ addslashes($payType->png_jawab) }}', '{{ addslashes($desc) }}', {{ $isDisabled ? 'true' : 'false' }})"
-                ::class="pending === '{{ $payType->kd_pj }}' && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(255,247,0,0.35)]'"
+                ::class="pending === '{{ $payType->kd_pj }}' && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(251,191,36,0.35)]'"
                 @class([
-                    'drop-shadow-xl relative overflow-hidden h-36 flex flex-col rounded-xl justify-center items-center text-center bg-gradient-to-br from-primary-700 to-primary-500 hover:to-yellow-300 active:to-yellow-300 backdrop-blur-2xl backdrop-filter transition-all duration-300',
+                    'drop-shadow-xl relative overflow-hidden h-36 flex flex-col rounded-xl justify-center items-center text-center bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300 active:to-secondary-300 backdrop-blur-2xl backdrop-filter transition-all duration-300',
                     'opacity-50 pointer-events-none' => $isDisabled,
                 ])>
                 <flux:heading class="!text-3xl uppercase !text-secondary-300 !whitespace-normal text-wrap">

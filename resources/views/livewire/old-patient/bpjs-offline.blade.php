@@ -101,7 +101,7 @@
 
             {{-- Tombol Submit --}}
             <button wire:click="submit" wire:loading.attr="disabled"
-                class="w-full h-16 rounded-2xl bg-gradient-to-br from-primary-700 to-primary-500 hover:to-yellow-300
+                class="w-full h-16 rounded-2xl bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300
                        active:scale-[0.99] transition-all duration-200 shadow-xl
                        flex items-center justify-center gap-3
                        disabled:opacity-60 disabled:cursor-not-allowed">

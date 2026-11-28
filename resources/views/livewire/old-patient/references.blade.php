@@ -20,7 +20,7 @@
                         class="w-full text-left rounded-xl transition-all duration-200 active:scale-[0.99]
                             {{ $disabled
                                 ? 'bg-gray-800 border border-gray-700 cursor-not-allowed pointer-events-none'
-                                : 'bg-gradient-to-br from-primary-700 to-primary-500 hover:to-yellow-300 shadow-lg cursor-pointer' }}">
+                                : 'bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300 shadow-lg cursor-pointer' }}">
                         <div class="p-4 space-y-2">
                             <div
                                 class="text-2xl font-black text-center {{ $disabled ? 'text-gray-500' : 'text-secondary-300' }}">
@@ -110,7 +110,7 @@
                         class="w-full text-left rounded-xl transition-all duration-200 active:scale-[0.99]
                             {{ $disabled
                                 ? 'bg-gray-800 border border-gray-700 cursor-not-allowed'
-                                : 'bg-gradient-to-br from-primary-700 to-primary-500 hover:to-yellow-300 shadow-lg cursor-pointer' }}">
+                                : 'bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300 shadow-lg cursor-pointer' }}">
                         <div class="p-4 space-y-2">
                             <div
                                 class="text-2xl font-black text-center {{ $disabled ? 'text-gray-500' : 'text-secondary-300' }}">

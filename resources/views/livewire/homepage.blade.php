@@ -34,11 +34,11 @@
     <div class="grid grid-cols-2 gap-4">
         @foreach ($menus as $index => $menu)
             <flux:button variant="ghost" @class([
-                'drop-shadow-xl relative overflow-hidden h-36 flex flex-col rounded-xl justify-center items-center text-center inset-0 bg-gradient-to-br from-primary-700 to-primary-500 hover:to-yellow-300 active:to-yellow-300 backdrop-blur-2xl backdrop-filter transition-all duration-300',
+                'drop-shadow-xl relative overflow-hidden h-36 flex flex-col rounded-xl justify-center items-center text-center inset-0 bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300 active:to-secondary-300 backdrop-blur-2xl backdrop-filter transition-all duration-300',
                 !$menu['status'] ? 'opacity-50 pointer-events-none' : '',
             ])
                 @click="handleMenu({{ $index }}, '{{ addslashes($menu['title']) }}', '{{ addslashes($menu['description']) }}', '{{ $menu['href'] }}')"
-                ::class="activeMenu === {{ $index }} && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(255,247,0,0.35)]'">
+                ::class="activeMenu === {{ $index }} && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(251,191,36,0.35)]'">
                 <flux:heading class="!text-4xl uppercase !text-secondary-300">
                     {{ $menu['title'] }}
                 </flux:heading>
@@ -71,7 +71,7 @@
 
         <flux:modal.trigger name="instruction">
             <flux:button variant="ghost" flux:modal="instruction"
-                class="drop-shadow-xl col-span-2 relative overflow-hidden h-36 flex flex-col rounded-xl bg-gradient-to-br from-primary-700 to-primary-500 hover:to-yellow-300 active:to-yellow-300 justify-center items-center text-center">
+                class="drop-shadow-xl col-span-2 relative overflow-hidden h-36 flex flex-col rounded-xl bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300 active:to-secondary-300 justify-center items-center text-center">
                 <flux:heading class="!text-4xl uppercase !text-secondary-300">
                     Pusat Bantuan
                 </flux:heading>
