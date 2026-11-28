@@ -863,8 +863,7 @@ trait VclaimService
 
             // Cek response Antrol
             if (
-                !isset($antrolPayload['data']) ||
-                $antrolPayload['data']['metadata']['code'] != 1
+                ($antrolPayload['data']['metadata']['code'] ?? null) != 1
             ) {
                 // Error dari Antrol
                 return [
@@ -1152,7 +1151,10 @@ trait VclaimService
 
                 $payload = [
                     ...$payload,
-                    'data' => json_decode($decrypted['data'], true),
+                    'data' => [
+                        'metaData' => $payload['data']['metaData'],
+                        'response' => json_decode($decrypted['data'], true),
+                    ],
                     'url' => "[$httpMethod] $url"
                 ];
             } else {
@@ -1169,6 +1171,61 @@ trait VclaimService
             }
 
             return $payload;
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'data' => [
+                    'metaData' => [
+                        'code' => 500,
+                        'message' => 'Exception: ' . $e->getMessage()
+                    ]
+                ],
+                'url' => "[$httpMethod] $url"
+            ];
+        }
+    }
+
+    /**
+     * Ambil detail SEP berdasarkan nomor SEP
+     */
+    public function getSEP(string $noSep): array
+    {
+        $httpMethod = 'GET';
+        $url = $this->baseUrl . '/SEP/' . $noSep;
+
+        try {
+            $payload = ApiService::hitApiWithoutParams($url, $httpMethod, $this->getHeaders());
+
+            if (
+                !empty($payload['data']['response']) &&
+                isset($payload['data']['metaData']['code']) &&
+                $payload['data']['metaData']['code'] == 200
+            ) {
+                $decrypted = DecryptionService::decryptAndDecompress(
+                    $this->consId . $this->secretKey . $this->signature['timestamp'],
+                    $payload['data']['response']
+                );
+
+                return [
+                    ...$payload,
+                    'data' => [
+                        'metaData' => $payload['data']['metaData'],
+                        'response' => json_decode($decrypted['data'], true),
+                    ],
+                    'url' => "[$httpMethod] $url"
+                ];
+            }
+
+            return [
+                'success' => false,
+                'data' => [
+                    'metaData' => [
+                        'code' => $payload['data']['metaData']['code'] ?? 500,
+                        'message' => $payload['data']['metaData']['message'] ?? 'Failed to get SEP'
+                    ]
+                ],
+                'url' => "[$httpMethod] $url"
+            ];
         } catch (\Exception $e) {
             return [
                 'success' => false,

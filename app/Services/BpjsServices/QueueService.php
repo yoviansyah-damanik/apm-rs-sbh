@@ -62,12 +62,38 @@ trait QueueService
         $payload = [
             ...$payload,
             'data' => [
-                'metadata' => $payload['data']['metadata'],
+                'metadata' => $payload['data']['metadata'] ?? null,
                 'requestdata' => $data
             ]
         ];
 
         return $payload;
+    }
+
+    /**
+     * Batalkan antrean di BPJS (dipakai ketika transaksi lokal di-rollback setelah antrean berhasil ditambahkan).
+     */
+    public function cancelQueue(string $bookingCode, string $reason): array
+    {
+        $data = [
+            'kodebooking' => $bookingCode,
+            'keterangan' => $reason,
+        ];
+
+        $payload = ApiService::hitApiWithParams(
+            $this->baseUrl . '/antrean/batal',
+            $data,
+            'POST',
+            $this->getHeaders()
+        );
+
+        return [
+            ...$payload,
+            'data' => [
+                'metadata' => $payload['data']['metadata'] ?? null,
+                'requestdata' => $data
+            ]
+        ];
     }
 
     public function checkQueue(
@@ -85,11 +111,21 @@ trait QueueService
             $this->getHeaders()
         );
 
+        if (empty($payload['data']['response'])) {
+            return false;
+        }
+
         $decrypted = DecryptionService::decryptAndDecompress(
             $this->consId . $this->secretKey . $this->signature['timestamp'],
             $payload['data']['response']
         );
-        $payload['data'] = json_decode($decrypted['data'], true)[0];
+        $queue = json_decode($decrypted['data'] ?? '', true)[0] ?? null;
+
+        if (!\is_array($queue)) {
+            return false;
+        }
+
+        $payload['data'] = $queue;
 
 
         $jenisKunjungan = $isJkn ? (in_array($purposeOfVisit->name, ['KontrolPostRanap', 'Kontrol']) ? '3' : ($referralData['refOriginVisit'] == 2 ? '4' : ($purposeOfVisit->name == PurposeOfVisit::RujukInternal->name ? '2' : '1'))) : '3';

@@ -3,16 +3,18 @@
 namespace App\Livewire\OldPatient;
 
 use App\Helpers\SettingHelper;
+use App\Livewire\Concerns\UpdatesPatientPhoneNumber;
 use App\Models\Patient;
 use App\Models\Register;
 use Flux\Flux;
-use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class Search extends Component
 {
+    use UpdatesPatientPhoneNumber;
+
     public $numberStatus = 'rm';
     // Valid Prod
     // public $idNumber = '0002607785853';
@@ -158,15 +160,4 @@ class Search extends Component
         $this->dispatch('setStep', 2);
     }
 
-    #[On('updatePhoneNumber')]
-    public function updatePhoneNumber($newPhoneNumber)
-    {
-        rescue(
-            fn() => $this->patient->update(['no_tlp' => $newPhoneNumber]),
-            function () use ($newPhoneNumber) {
-                DB::reconnect();
-                $this->patient->update(['no_tlp' => $newPhoneNumber]);
-            }
-        );
-    }
 }
