@@ -32,7 +32,7 @@ class NumpadCareNumber extends Component
         $value = '',
         $maxLength = 15,
         $autoDetect = false,
-        $careCode = 'J',
+        $careCode = 'B',
     ) {
         $this->autoDetect = $autoDetect;
         $this->careCode = $careCode;

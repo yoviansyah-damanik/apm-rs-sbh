@@ -124,9 +124,9 @@
             class="w-full !text-3xl font-semibold cursor-pointer active:bg-primary-700 active:text-secondary-300 active:border-secondary-300 hover:!bg-primary-700 hover:text-secondary-300 hover:!border-secondary-300">
             A
         </flux:button>
-        <flux:button @click="addLetter('J')" ::disabled="disabled" variant="outline" size="2xl"
+        <flux:button @click="addLetter('B')" ::disabled="disabled" variant="outline" size="2xl"
             class="w-full !text-3xl font-semibold cursor-pointer active:bg-primary-700 active:text-secondary-300 active:border-secondary-300 hover:!bg-primary-700 hover:text-secondary-300 hover:!border-secondary-300">
-            J
+            B
         </flux:button>
         <flux:button @click="addLetter('D')" ::disabled="disabled" variant="outline" size="2xl"
             class="w-full !text-3xl font-semibold cursor-pointer active:bg-primary-700 active:text-secondary-300 active:border-secondary-300 hover:!bg-primary-700 hover:text-secondary-300 hover:!border-secondary-300">

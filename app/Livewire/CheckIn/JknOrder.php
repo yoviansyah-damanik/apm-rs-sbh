@@ -11,10 +11,10 @@ use Livewire\Component;
 
 class JknOrder extends Component
 {
-    public string $careCode = 'J';
+    public string $careCode = 'B';
     public array $polyclinics = [];
 
-    public function mount(string $careCode = 'J'): void
+    public function mount(string $careCode = 'B'): void
     {
         $this->careCode = $careCode;
         $this->loadPolyclinics();

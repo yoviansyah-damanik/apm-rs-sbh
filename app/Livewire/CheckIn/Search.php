@@ -31,7 +31,7 @@ class Search extends Component
 
     public function mount()
     {
-        $this->idNumber = 'J' . now()->format('Ymd');
+        $this->idNumber = 'B' . now()->format('Ymd');
     }
 
     public function render()
