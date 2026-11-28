@@ -56,18 +56,18 @@
     --color-primary-900: #134e4a;
     --color-primary-950: #042f2e;
 
-    /* Brand Secondary (amber RSSHB, secondary-300 = --brand-accent antrean-loket-rsshb) */
-    --color-secondary-50: #fffbeb;
-    --color-secondary-100: #fef3c7;
-    --color-secondary-200: #fde68a;
-    --color-secondary-300: #fbbf24;
-    --color-secondary-400: #f59e0b;
-    --color-secondary-500: #d97706;
-    --color-secondary-600: #b45309;
-    --color-secondary-700: #92400e;
-    --color-secondary-800: #78350f;
-    --color-secondary-900: #451a03;
-    --color-secondary-950: #2a1002;
+    /* Brand Secondary (kuning cerah, lebih terang dari --brand-accent RSSHB agar kontras di atas teal) */
+    --color-secondary-50: #fefce8;
+    --color-secondary-100: #fef9c3;
+    --color-secondary-200: #fef08a;
+    --color-secondary-300: #fde047;
+    --color-secondary-400: #facc15;
+    --color-secondary-500: #eab308;
+    --color-secondary-600: #ca8a04;
+    --color-secondary-700: #a16207;
+    --color-secondary-800: #854d0e;
+    --color-secondary-900: #713f12;
+    --color-secondary-950: #422006;
 }
 
 @layer theme {
@@ -183,7 +183,7 @@ dialog::backdrop,
  * Ganti angka kelas (bg-overlay-1 s/d bg-overlay-6) untuk memilih variasi.
  *
  * primary-950 = #042f2e | primary-800 = #115e59 | primary-700 = #0f766e (brand RSSHB)
- * secondary-300 = #fbbf24 (aksen brand RSSHB)
+ * secondary-300 = #fde047 (kuning cerah)
  * ============================================================
  */
 
@@ -193,12 +193,12 @@ dialog::backdrop,
         var(--bg-img) center / cover no-repeat;
 }
 
-/* [1] Aurora — multi-layer diagonal, glow teal + sentuhan amber */
+/* [1] Aurora — multi-layer diagonal, glow teal + sentuhan kuning */
 .bg-overlay-1 {
     --overlay:
         radial-gradient(
             ellipse at 25% 35%,
-            rgba(251, 191, 36, 0.07) 0%,
+            rgba(253, 224, 71, 0.07) 0%,
             transparent 48%
         ),
         radial-gradient(
@@ -233,12 +233,12 @@ dialog::backdrop,
         );
 }
 
-/* [3] Midnight Gold — amber muncul dari bawah seperti matahari terbit */
+/* [3] Midnight Gold — kuning muncul dari bawah seperti matahari terbit */
 .bg-overlay-3 {
     --overlay:
         radial-gradient(
             ellipse at 50% 110%,
-            rgba(251, 191, 36, 0.18) 0%,
+            rgba(253, 224, 71, 0.18) 0%,
             transparent 50%
         ),
         linear-gradient(
@@ -249,7 +249,7 @@ dialog::backdrop,
         );
 }
 
-/* [4] Neon Horizon — amber menyala di tengah horizontal */
+/* [4] Neon Horizon — kuning menyala di tengah horizontal */
 .bg-overlay-4 {
     --overlay:
         linear-gradient(
@@ -263,18 +263,18 @@ dialog::backdrop,
         ),
         radial-gradient(
             ellipse at 50% 50%,
-            rgba(251, 191, 36, 0.11) 0%,
+            rgba(253, 224, 71, 0.11) 0%,
             rgba(15, 118, 110, 0.5) 42%,
             rgba(4, 47, 46, 0.88) 72%
         );
 }
 
-/* [5] Split Glow — kiri bawah amber, kanan atas teal, cinematic */
+/* [5] Split Glow — kiri bawah kuning, kanan atas teal, cinematic */
 .bg-overlay-5 {
     --overlay:
         radial-gradient(
             ellipse at 10% 90%,
-            rgba(251, 191, 36, 0.13) 0%,
+            rgba(253, 224, 71, 0.13) 0%,
             transparent 45%
         ),
         radial-gradient(
@@ -296,7 +296,7 @@ dialog::backdrop,
     --overlay:
         radial-gradient(
             ellipse at 50% -5%,
-            rgba(251, 191, 36, 0.14) 0%,
+            rgba(253, 224, 71, 0.14) 0%,
             transparent 42%
         ),
         radial-gradient(

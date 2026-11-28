@@ -38,7 +38,7 @@
                 !$menu['status'] ? 'opacity-50 pointer-events-none' : '',
             ])
                 @click="handleMenu({{ $index }}, '{{ addslashes($menu['title']) }}', '{{ addslashes($menu['description']) }}', '{{ $menu['href'] }}')"
-                ::class="activeMenu === {{ $index }} && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(251,191,36,0.35)]'">
+                ::class="activeMenu === {{ $index }} && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(253,224,71,0.35)]'">
                 <flux:heading class="!text-4xl uppercase !text-secondary-300">
                     {{ $menu['title'] }}
                 </flux:heading>
