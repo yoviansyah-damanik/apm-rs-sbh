@@ -35,7 +35,7 @@
                     : "handleSelect('{$scheduleId}', '{$nmPoli}', '{$nmDokter}', '{$hariKerja}', '{$jam}', '{$kuota}', '{$sisaKuota}')";
             @endphp
             <flux:button variant="ghost" wire:loading.attr="disabled" wire:target="setSchedule" @click="{{ $clickAction }}"
-                ::class="pending === '{{ $schedule['_id'] }}' && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(253,224,71,0.35)]'"
+                ::class="pending === '{{ $schedule['_id'] }}' && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(255,238,88,0.35)]'"
                 @class([
                     'drop-shadow-xl relative overflow-hidden h-32 flex flex-col rounded-xl justify-center items-center text-center bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300 active:to-secondary-300 backdrop-blur-2xl backdrop-filter transition-all duration-300',
                     'opacity-40 pointer-events-none' => $isDisabled,

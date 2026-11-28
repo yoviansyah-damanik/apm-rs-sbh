@@ -26,7 +26,7 @@
             @endphp
             <flux:button variant="ghost" wire:loading.attr="disabled" wire:target="setPurposeOfVisit"
                 @click="handleSelect('{{ $name }}', '{{ $value }}', '{{ addslashes($desc) }}')"
-                ::class="pending === '{{ $name }}' && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(253,224,71,0.35)]'"
+                ::class="pending === '{{ $name }}' && 'ring-4 ring-secondary-300 !bg-yellow-400/20 scale-[1.03] shadow-[0_0_24px_4px_rgba(255,238,88,0.35)]'"
                 class="drop-shadow-xl relative overflow-hidden !h-40 flex flex-col rounded-xl justify-center items-center text-center bg-gradient-to-br from-primary-700 to-primary-500 hover:to-secondary-300 active:to-secondary-300 backdrop-blur-2xl transition-all duration-300">
                 <flux:heading class="!text-3xl uppercase !text-secondary-300 tracking-widest">
                     {{ $value }}
