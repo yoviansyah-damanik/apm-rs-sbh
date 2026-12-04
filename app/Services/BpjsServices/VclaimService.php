@@ -244,6 +244,11 @@ trait VclaimService
                     $this->getHeaders()
                 );
 
+                // Gagal koneksi tidak boleh dianggap sebagai data kosong
+                if (empty($payload['data'])) {
+                    throw new \Exception($payload['error'] ?? 'Respons server BPJS kosong');
+                }
+
                 // Proses response
                 if (
                     !empty($payload['data']['response']) &&

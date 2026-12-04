@@ -91,8 +91,22 @@
         </div>
     @endif
 
-    {{-- Jika tidak ada surat kontrol --}}
-    @if (empty($listOfControlLetters))
+    {{-- Jika gagal mengambil data dari BPJS --}}
+    @if ($errorMessage)
+        <div class="rounded-2xl overflow-hidden shadow-xl">
+            <div class="flex items-center gap-3 px-5 py-3 bg-red-700/80">
+                <flux:icon name="x-circle" class="size-5 text-secondary-300" />
+                <span class="text-sm font-bold text-white uppercase tracking-widest">Gagal Mengambil Data</span>
+            </div>
+            <div class="p-5 space-y-4 bg-black/20 text-white/70 text-sm">
+                <div>{{ $errorMessage }}</div>
+                <flux:button variant="primary" icon="arrow-path" wire:click="getListOfControlLetters">
+                    Coba Lagi
+                </flux:button>
+            </div>
+        </div>
+    @elseif (empty($listOfControlLetters))
+        {{-- Jika tidak ada surat kontrol --}}
         <div class="rounded-2xl overflow-hidden shadow-xl">
             <div class="flex items-center gap-3 px-5 py-3 bg-yellow-700/80">
                 <flux:icon name="exclamation-triangle" class="size-5 text-secondary-300" />

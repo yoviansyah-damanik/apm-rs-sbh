@@ -7,6 +7,7 @@ use App\Models\Sep;
 use Livewire\Component;
 use App\Enums\PurposeOfVisit;
 use App\Services\BpjsService;
+use App\Services\ActivityLogService;
 use Livewire\Attributes\Reactive;
 use App\Models\ControlLetter as ControlLetterModel;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
@@ -20,6 +21,8 @@ class ControlLetter extends Component
     public $purposeOfVisit;
 
     public $listOfControlLetters = [];
+
+    public ?string $errorMessage = null;
 
     public function mount()
     {
@@ -36,19 +39,35 @@ class ControlLetter extends Component
         return view('placeholders.references');
     }
 
-    public function getListOfControlLetters()
+    /**
+     * Ambil daftar surat kontrol. Saat BPJS gagal, 'data' berisi info error (bukan daftar),
+     * sehingga status 'success' wajib dicek terlebih dahulu.
+     */
+    public function getListOfControlLetters(): void
     {
-        try {
-            $noKartu = $this->participantData['peserta']['noKartu'] ?? null;
+        $this->reset(['listOfControlLetters', 'errorMessage']);
 
-            $bpjsService = new BpjsService($noKartu);
-            $this->listOfControlLetters = $bpjsService->getListOfControlLetters(
-            serviceType: $this->purposeOfVisit->name == PurposeOfVisit::Kontrol->name ? 2 : 1,
-            controlType: 2
-            )['data'];
+        try {
+            $bpjsService = new BpjsService($this->participantData['peserta']['noKartu'] ?? '');
+            $result = $bpjsService->getListOfControlLetters(
+                serviceType: $this->purposeOfVisit->name == PurposeOfVisit::Kontrol->name ? 2 : 1,
+                controlType: 2
+            );
+
+            if (!($result['success'] ?? false)) {
+                throw new \Exception($result['data']['metaData']['message'] ?? 'Respons BPJS tidak valid');
+            }
+
+            $this->listOfControlLetters = collect($result['data'])
+                ->filter(fn($item) => filled($item['tglRencanaKontrol'] ?? null))
+                ->values()
+                ->all();
         } catch (\Exception $e) {
-            session()->flash('error', 'Gagal mengambil data surat kontrol: ' . $e->getMessage());
-            // $this->dispatch('setStep', 1);
+            $this->errorMessage = 'Gagal mengambil data surat kontrol dari BPJS. Silakan coba lagi atau hubungi petugas.';
+
+            ActivityLogService::error('bpjs', 'list_control_letter', "Gagal mengambil data surat kontrol: {$e->getMessage()}", [
+                'no_kartu' => $this->participantData['peserta']['noKartu'] ?? null,
+            ]);
         }
     }
 

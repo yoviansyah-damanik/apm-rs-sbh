@@ -99,6 +99,10 @@ class Finish extends Component
             $bpjsService = new BpjsService($this->participantData['peserta']['noKartu']);
             $listOfControlLetters = $bpjsService->getListOfControlLetters();
 
+            if (!($listOfControlLetters['success'] ?? false)) {
+                throw new \Exception($listOfControlLetters['data']['metaData']['message'] ?? 'Respons BPJS tidak valid');
+            }
+
             $this->listOfControlLetters = $listOfControlLetters['data'];
         } catch (\Exception $e) {
             session()->flash('error', 'Gagal mengambil data surat kontrol: ' . $e->getMessage());
