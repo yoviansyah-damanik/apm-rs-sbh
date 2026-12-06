@@ -21,6 +21,7 @@ class SettingHelper
             static::$data = [
                 'hospitalName' => '',
                 'hospitalAddress' => '',
+                'hospitalCity' => '',
                 'hospitalContact' => '',
                 'hospitalEmail' => '',
                 'hospitalBpjsCode' => '',
@@ -33,6 +34,7 @@ class SettingHelper
         static::$data = [
             'hospitalName' => $settings->nama_instansi,
             'hospitalAddress' => $settings->alamat_instansi . ', ' . $settings->kabupaten . ', ' . $settings->propinsi,
+            'hospitalCity' => $settings->kabupaten,
             'hospitalContact' => $settings->kontak,
             'hospitalEmail' => $settings->email,
             'hospitalBpjsCode' => $settings->kode_ppk,

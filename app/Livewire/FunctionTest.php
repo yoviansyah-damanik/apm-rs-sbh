@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Helpers\BiometricLauncher;
 use App\Services\ActivityLogService;
+use App\Services\SepPrintService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Livewire\Component;
@@ -106,6 +107,15 @@ class FunctionTest extends Component
         ActivityLogService::success('system', 'uji_trigger_tts', 'Trigger TTS berhasil diputar');
     }
 
+    /** Dipanggil dari JS setelah simulasi cetak SEP dijalankan */
+    public function markSepSimulation(string $type = 'rawat-jalan'): void
+    {
+        $key = $type === 'rawat-inap' ? 'sep-inap' : 'sep';
+        $label = $type === 'rawat-inap' ? 'Simulasi Cetak SEP (Rawat Inap)' : 'Simulasi Cetak SEP (Rawat Jalan)';
+        $this->addFunction($key, $label, 'success', 'Lembar SEP contoh dikirim ke dialog cetak (A5 landscape).');
+        ActivityLogService::success('system', 'uji_simulasi_cetak_sep', "{$label} dijalankan");
+    }
+
     private function addConnection(string $key, string $label, string $status, string $message): void
     {
         $this->connectionResults[$key] = [
@@ -128,7 +138,14 @@ class FunctionTest extends Component
 
     public function render()
     {
-        return view('livewire.function-test')
+        $sepService = app(SepPrintService::class);
+
+        return view('livewire.function-test', [
+            'sepSheets' => [
+                'sep' => $sepService->format($sepService->sample('rawat-jalan'), 1),
+                'sep-inap' => $sepService->format($sepService->sample('rawat-inap'), 1),
+            ],
+        ])
             ->layout('components.layouts.console-box', ['title' => 'Function Test']);
     }
 }

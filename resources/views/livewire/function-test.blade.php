@@ -78,6 +78,8 @@
                     ['key' => 'frista',      'label' => 'FRISTA',      'desc' => 'Kirim trigger BPJS_FRISTA_TRIGGER ke NativePHP',   'icon' => 'face-smile',   'method' => '$js.biometricBpjsTrigger(`frista`)'],
                     ['key' => 'fingerprint', 'label' => 'Fingerprint', 'desc' => 'Kirim trigger BPJS_FINGER_TRIGGER ke NativePHP',   'icon' => 'finger-print', 'method' => '$js.biometricBpjsTrigger(`fingerprint`)'],
                     ['key' => 'tts',         'label' => 'TTS',         'desc' => 'Putar suara via Web Speech API (Text to Speech)',  'icon' => 'speaker-wave', 'method' => '$js.ttsTrigger()'],
+                    ['key' => 'sep',         'label' => 'Cetak SEP (Rawat Jalan)', 'desc' => 'Simulasi cetak SEP poli A5 landscape, data contoh',       'icon' => 'printer', 'method' => '$js.sepSimulationPrint(`rawat-jalan`)'],
+                    ['key' => 'sep-inap',    'label' => 'Cetak SEP (Rawat Inap)',  'desc' => 'Simulasi cetak SEP rawat inap A5 landscape, data contoh',  'icon' => 'printer', 'method' => '$js.sepSimulationPrint(`rawat-inap`)'],
                 ] as $item)
                     @include('livewire.function-test-card', [...$item, 'resultsData' => $functionResults])
                 @endforeach
@@ -106,6 +108,27 @@
         </div>
     </div>
 
+    {{-- Pratinjau simulasi cetak SEP (data contoh, tanpa database/BPJS) --}}
+    <div class="rounded-2xl shadow-xl bg-white/90 backdrop-blur-xl overflow-hidden">
+        <div class="px-6 py-4 bg-primary-700">
+            <p class="font-black text-white text-lg leading-tight">Pratinjau Cetak SEP</p>
+            <p class="text-sm text-white/70">Ukuran asli A5 landscape (210 x 148 mm); data contoh</p>
+        </div>
+        <div class="p-5 overflow-x-auto space-y-6">
+            <div>
+                <p class="text-sm font-bold text-primary-800 mb-2">Rawat Jalan (Poli)</p>
+                <x-sep-sheet :data="$sepSheets['sep']" :printable="false" class="w-fit mx-auto border border-gray-300 shadow" />
+            </div>
+            <div>
+                <p class="text-sm font-bold text-primary-800 mb-2">Rawat Inap</p>
+                <x-sep-sheet :data="$sepSheets['sep-inap']" :printable="false" class="w-fit mx-auto border border-gray-300 shadow" />
+            </div>
+        </div>
+    </div>
+
+    <x-sep-sheet :data="$sepSheets['sep']" area="sep" />
+    <x-sep-sheet :data="$sepSheets['sep-inap']" area="sep-inap" />
+
 </div>
 
 @script
@@ -120,6 +143,11 @@
                 password: '{{ env('BIOMETRIC_PASSWORD') }}'
             }, '*');
             $wire.markBiometricTriggered(mode);
+        });
+
+        $js('sepSimulationPrint', (type) => {
+            printArea(type === 'rawat-inap' ? 'sep-inap' : 'sep');
+            $wire.markSepSimulation(type);
         });
 
         $js('ttsTrigger', () => {

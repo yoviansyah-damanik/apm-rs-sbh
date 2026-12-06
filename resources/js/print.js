@@ -6,7 +6,7 @@ let originalDark = null;
 let printStyleEl = null;
 
 /**
- * Auto-print function with optional printer name support
+ * Auto-print function with optional printer name support (tipe halaman: antrean | surat | sep)
  * @param {string} name - Area name to print
  * @param {Object} options - Print options
  * @param {boolean} options.auto - Auto-print without confirmation
@@ -24,6 +24,7 @@ function printArea(name, options = {}) {
     const pageType = (target.getAttribute('data-page-type') || '').toLowerCase();
     const isAntrean = pageType === 'antrean';
     const isSurat = pageType === 'surat';
+    const isSep = pageType === 'sep';
 
     // Matikan dark mode sementara & kecilkan font
     originalDark = (typeof $flux !== 'undefined') ? $flux.dark : null;
@@ -34,11 +35,16 @@ function printArea(name, options = {}) {
     // Bersihkan style lama
     if (printStyleEl) printStyleEl.remove();
 
-    // Kertas: antrean=80mm, surat=A4, lainnya=auto
+    // Kertas: antrean=80mm, sep=A5 landscape, surat=A4, lainnya=auto
     const paperCSS = isAntrean
         ? `
       @page { size: 80mm auto; margin: 0; }
       html, body { width: 80mm; margin: 0 !important; padding: 0 !important; }
+    `
+        : isSep
+            ? `
+      @page { size: A5 landscape; margin: 0; }
+      html, body { width: 210mm; height: 148mm; margin: 0 !important; padding: 0 !important; }
     `
         : isSurat
             ? `
@@ -62,14 +68,14 @@ function printArea(name, options = {}) {
 
       ${selector} {
         position: fixed !important;
-        top: .5rem !important;
+        top: ${isSep ? '0' : '.5rem'} !important;
         left: 0 !important;
-        right: 0 !important;
+        right: ${isSep ? 'auto' : '0'} !important;
         bottom: auto !important;
-        margin: 0 auto !important;
+        margin: ${isSep ? '0' : '0 auto'} !important;
         color: #000 !important;
         border-color: #000 !important;
-        ${isAntrean ? 'width: 100% !important;' : 'width: auto !important;'}
+        ${isAntrean ? 'width: 100% !important;' : (isSep ? 'width: 210mm !important;' : 'width: auto !important;')}
         max-width: none !important;
         height: auto !important;
         display: block !important;
