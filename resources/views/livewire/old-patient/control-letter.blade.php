@@ -50,7 +50,7 @@
                             <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                                 <div>
                                     <div
-                                        class="text-xs font-bold uppercase tracking-widest {{ $isDisabled ? 'text-gray-600' : 'text-primary-950' }}">
+                                        class="text-xs font-bold uppercase tracking-widest {{ $isDisabled ? 'text-gray-600' : 'text-secondary-300' }}">
                                         Poli</div>
                                     <div
                                         class="{{ $isDisabled ? 'text-gray-400' : 'text-white font-semibold drop-shadow-sm' }}">
@@ -58,7 +58,7 @@
                                 </div>
                                 <div>
                                     <div
-                                        class="text-xs font-bold uppercase tracking-widest {{ $isDisabled ? 'text-gray-600' : 'text-primary-950' }}">
+                                        class="text-xs font-bold uppercase tracking-widest {{ $isDisabled ? 'text-gray-600' : 'text-secondary-300' }}">
                                         Dokter</div>
                                     <div
                                         class="{{ $isDisabled ? 'text-gray-400' : 'text-white font-semibold drop-shadow-sm' }}">
@@ -66,7 +66,7 @@
                                 </div>
                                 <div class="col-span-2">
                                     <div
-                                        class="text-xs font-bold uppercase tracking-widest {{ $isDisabled ? 'text-gray-600' : 'text-primary-950' }}">
+                                        class="text-xs font-bold uppercase tracking-widest {{ $isDisabled ? 'text-gray-600' : 'text-secondary-300' }}">
                                         Rencana Kontrol</div>
                                     <div
                                         class="{{ $isDisabled ? 'text-gray-400' : 'text-white font-semibold drop-shadow-sm' }}">
