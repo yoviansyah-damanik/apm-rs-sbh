@@ -100,9 +100,14 @@
     @endif
 
     @if ($checkInStatus != 0)
-        <flux:button size="2xl" variant="primary" wire:click="backToHome"
-            class="h-24 !text-3xl w-full print:hidden">
-            Kembali ke Awal
-        </flux:button>
+        <div class="flex w-full gap-3 print:hidden">
+            <flux:button size="2xl" variant="primary" wire:click="backToHome" class="h-24 !text-3xl flex-1">
+                Kembali ke Awal
+            </flux:button>
+
+            @if ($checkInStatus == 1)
+                <livewire:old-patient.sep-print :noRawat="$jknBooking['no_rawat']" wire:key="sep-print" lazy />
+            @endif
+        </div>
     @endif
 </div>
