@@ -63,6 +63,9 @@ function printArea(name, options = {}) {
       /* Sembunyikan semua */
       body * { visibility: hidden !important; }
 
+      /* area cetak lain tidak ikut dirender agar ukuran kertas tidak bergeser */
+      [data-area='print']:not([data-printable='${name}']) { display: none !important; }
+
       /* tampilkan hanya target + posisikan di atas */
       ${selector}, ${selector} * { visibility: visible !important; }
 

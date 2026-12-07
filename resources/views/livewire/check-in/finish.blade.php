@@ -100,8 +100,8 @@
     @endif
 
     @if ($checkInStatus != 0)
-        <div class="flex w-full gap-3 print:hidden">
-            <flux:button size="2xl" variant="primary" wire:click="backToHome" class="h-24 !text-3xl flex-1">
+        <div class="flex w-full gap-3">
+            <flux:button size="2xl" variant="primary" wire:click="backToHome" class="h-24 !text-3xl flex-1 print:hidden">
                 Kembali ke Awal
             </flux:button>
 
