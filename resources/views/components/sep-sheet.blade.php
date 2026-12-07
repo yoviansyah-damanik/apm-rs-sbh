@@ -22,11 +22,15 @@
                 <div class="sep-row"><span class="sep-label">{{ $label }}</span><span
                         class="sep-value">{{ $value }}</span></div>
             @endforeach
-        </div>
 
-        <div class="sep-block sep-note">
-            <div class="sep-row"><span class="sep-label">{{ $data['note'][0] }}</span><span
+            <div class="sep-row sep-note"><span class="sep-label">{{ $data['note'][0] }}</span><span
                     class="sep-value">{{ $data['note'][1] }}</span></div>
+
+            <div class="sep-footer">
+                <div>*Saya Menyetujui BPJS Kesehatan menggunakan informasi Medis Pasien jika diperlukan.</div>
+                <div>*SEP bukan sebagai bukti penjaminan peserta</div>
+                <div>Cetakan ke {{ $data['printCount'] }} &nbsp; {{ $data['printedAt'] }}</div>
+            </div>
         </div>
 
         <div class="sep-block sep-right">
@@ -43,12 +47,6 @@
                 <div class="sep-row"><span class="sep-label">{{ $label }}</span><span
                         class="sep-value">{{ $value }}</span></div>
             @endforeach
-        </div>
-
-        <div class="sep-footer">
-            <div>*Saya Menyetujui BPJS Kesehatan menggunakan informasi Medis Pasien jika diperlukan.</div>
-            <div>*SEP bukan sebagai bukti penjaminan peserta</div>
-            <div>Cetakan ke {{ $data['printCount'] }} &nbsp; {{ $data['printedAt'] }}</div>
         </div>
 
         <div class="sep-sign">

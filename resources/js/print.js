@@ -35,7 +35,7 @@ function printArea(name, options = {}) {
     // Bersihkan style lama
     if (printStyleEl) printStyleEl.remove();
 
-    // Kertas: antrean=80mm, sep=A5 landscape, surat=A4, lainnya=auto
+    // Kertas: antrean=80mm, sep=A4 portrait (lembar A5 landscape di bagian atas), surat=A4, lainnya=auto
     const paperCSS = isAntrean
         ? `
       @page { size: 80mm auto; margin: 0; }
@@ -43,8 +43,8 @@ function printArea(name, options = {}) {
     `
         : isSep
             ? `
-      @page { size: A5 landscape; margin: 0; }
-      html, body { width: 210mm; height: 148mm; margin: 0 !important; padding: 0 !important; }
+      @page { size: A4 portrait; margin: 0; }
+      html, body { width: 210mm; height: 297mm; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
     `
         : isSurat
             ? `
@@ -85,6 +85,7 @@ function printArea(name, options = {}) {
         justify-content: flex-start !important;
         align-items: center !important;
         padding-top: 0 !important;
+        ${isSep ? 'transform: scale(.97) !important; transform-origin: top center !important;' : ''}
         page-break-inside: avoid;
         break-inside: avoid;
         -webkit-print-color-adjust: exact;

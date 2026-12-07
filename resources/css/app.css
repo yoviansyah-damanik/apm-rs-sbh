@@ -337,26 +337,26 @@ dialog::backdrop,
     position: absolute;
 }
 
-.sep-logo { left: 65px; top: 92px; width: 175px; height: auto; }
-.sep-head { left: 196px; top: 82px; width: 500px; text-align: center; }
+.sep-logo { left: 28px; top: 37px; width: 175px; height: auto; }
+.sep-head { left: 196px; top: 27px; width: 500px; text-align: center; }
 .sep-title { font-size: 16.1px; line-height: 26px; }
 .sep-hospital { font-size: 13.5px; line-height: 20px; }
-.sep-barcode { left: 505px; top: 136px; width: 250px; height: 26px; }
+.sep-barcode { left: 505px; top: 81px; width: 250px; height: 26px; }
 
-.sep-left { left: 59px; top: 158px; width: 430px; }
-.sep-note { left: 59px; top: 359px; width: 430px; }
-.sep-right { left: 495px; top: 184px; width: 290px; --sep-label: 86px; --sep-colon: 13px; }
-.sep-right-bottom { left: 495px; top: 302px; width: 290px; --sep-label: 86px; --sep-colon: 13px; }
+.sep-left { left: 24px; top: 103px; width: 458px; }
+.sep-note { margin-top: 18.7px; }
+.sep-right { left: 495px; top: 129px; width: 290px; --sep-label: 92px; --sep-colon: 13px; }
+.sep-right-bottom { left: 495px; top: 247px; width: 290px; --sep-label: 92px; --sep-colon: 13px; }
 
 .sep-row { display: flex; align-items: flex-start; white-space: nowrap; }
-.sep-right .sep-value,
-.sep-right-bottom .sep-value { flex: 1; min-width: 0; white-space: normal; }
+/* Nilai panjang turun ke baris berikutnya dengan indent menggantung setelah titik dua */
+.sep-value { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-left: var(--sep-colon, 8px); }
 .sep-label { flex: 0 0 var(--sep-label, 90px); }
-.sep-value::before { content: ':'; display: inline-block; width: var(--sep-colon, 8px); }
+.sep-value::before { content: ':'; display: inline-block; width: var(--sep-colon, 8px); margin-left: calc(-1 * var(--sep-colon, 8px)); }
 .sep-value.sep-small { font-size: 10.5px; }
 
-.sep-footer { left: 59px; top: 404px; font-size: 9.2px; font-style: italic; line-height: 12px; white-space: nowrap; }
-.sep-sign { left: 543px; top: 392px; width: 200px; text-align: center; }
+.sep-sheet .sep-footer { position: static; margin-top: 26px; font-size: 9.2px; font-style: italic; line-height: 12px; white-space: nowrap; }
+.sep-sign { left: 543px; top: 337px; width: 200px; text-align: center; }
 .sep-sign-title { line-height: 20px; }
 .sep-qr { display: block; width: 72px; height: 72px; margin: 0 auto; }
 .sep-sign-name { margin-top: 2px; line-height: 18px; }
